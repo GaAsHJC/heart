@@ -1,0 +1,1524 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>琛对柒炽热的心</title>
+<meta name="description" content="琛对柒炽热的心">
+<link rel="preconnect" href="https://fastly.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Serif+SC:wght@400;500;600&family=Noto+Sans+SC:wght@300;400&display=swap">
+<style>
+  :root {
+    --cream: #ffeedc;
+    --champagne: #f3c895;
+    --ink: #14070c;
+    --serif: "Noto Serif SC", "Songti SC", "STSong", "SimSun", serif;
+    --sans: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    overflow: hidden;
+    background: #14080d;
+  }
+
+  body {
+    font-family: var(--sans);
+    color: var(--cream);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* ===== 全屏画布 ===== */
+  #scene {
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    display: block;
+    width: 100%;
+    height: 100%;
+    height: 100dvh;
+    outline: none;
+    touch-action: none;
+    cursor: grab;
+    opacity: 0;
+    transition: opacity 1.4s cubic-bezier(.22, .61, .36, 1);
+  }
+
+  body.ready #scene { opacity: 1; }
+  #scene.is-dragging { cursor: grabbing; }
+  body.pure #scene { cursor: grab; }
+
+  .vignette {
+    position: fixed;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+    background:
+      radial-gradient(116% 86% at 50% 46%, rgba(8, 2, 6, 0) 46%, rgba(9, 2, 6, .30) 80%, rgba(5, 1, 3, .58) 100%);
+  }
+
+  /* ===== 开场文字层 ===== */
+  #intro {
+    position: fixed;
+    inset: 0;
+    z-index: 30;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    padding: 0 24px clamp(56px, 12.5vh, 132px);
+    text-align: center;
+    cursor: pointer;
+    opacity: 0;
+    visibility: hidden;
+    background: linear-gradient(180deg, rgba(15, 5, 10, 0) 40%, rgba(15, 5, 10, .34) 70%, rgba(13, 4, 9, .76) 100%);
+    transition: opacity 1.1s ease .35s, visibility 0s linear .35s;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body.ready #intro {
+    opacity: 1;
+    visibility: visible;
+    transition: opacity 1.3s ease .45s, visibility 0s linear .45s;
+  }
+
+  body.pure #intro {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity .85s cubic-bezier(.4, 0, .2, 1), visibility 0s linear .85s;
+  }
+
+  .intro-inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: clamp(15px, 2.3vh, 24px);
+    transform: translateY(0) scale(1);
+    transition: transform 1.1s cubic-bezier(.22, .61, .36, 1), opacity .7s ease;
+  }
+
+  body.pure .intro-inner {
+    transform: translateY(18px) scale(.985);
+    opacity: 0;
+  }
+
+  .title {
+    margin: 0;
+    padding-left: .24em;
+    font-family: var(--serif);
+    font-weight: 500;
+    font-size: clamp(26px, 3.9vw, 44px);
+    line-height: 1.3;
+    letter-spacing: .24em;
+    color: #fff1e2;
+    text-shadow:
+      0 1px 2px rgba(18, 5, 9, .6),
+      0 4px 34px rgba(255, 166, 112, .30),
+      0 0 80px rgba(255, 120, 98, .18);
+  }
+
+  .enter {
+    appearance: none;
+    -webkit-appearance: none;
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    margin: 0;
+    padding: 9px 12px 4px;
+    border: 0;
+    background: none;
+    color: #f6d2a0;
+    font-family: var(--serif);
+    font-weight: 400;
+    font-size: clamp(13px, 1.22vw, 15.5px);
+    line-height: 1;
+    letter-spacing: .4em;
+    text-indent: .4em;
+    cursor: pointer;
+    text-shadow: 0 1px 12px rgba(20, 6, 10, .7), 0 0 26px rgba(255, 196, 126, .32);
+    animation: promptBreath 3.8s ease-in-out infinite;
+    transition: color .35s ease, text-shadow .35s ease;
+  }
+
+  .enter::after {
+    content: "";
+    width: 54px;
+    height: 1px;
+    background: linear-gradient(90deg, rgba(246, 210, 160, 0), rgba(246, 210, 160, .95) 50%, rgba(246, 210, 160, 0));
+    transform-origin: 50% 50%;
+    animation: lineBreath 3.8s ease-in-out infinite;
+  }
+
+  .enter:hover,
+  .enter:focus-visible {
+    color: #ffe6c2;
+    text-shadow: 0 1px 12px rgba(20, 6, 10, .6), 0 0 30px rgba(255, 205, 140, .55);
+    outline: none;
+  }
+
+  .enter:hover::after,
+  .enter:focus-visible::after {
+    background: linear-gradient(90deg, rgba(255, 222, 176, 0), rgba(255, 222, 176, 1) 50%, rgba(255, 222, 176, 0));
+  }
+
+  @keyframes promptBreath {
+    0%, 100% { opacity: .72; }
+    50% { opacity: 1; }
+  }
+
+  @keyframes lineBreath {
+    0%, 100% { transform: scaleX(.72); opacity: .5; }
+    50% { transform: scaleX(1); opacity: .95; }
+  }
+
+  /* ===== 加载遮罩（无文字） ===== */
+  #veil {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: grid;
+    place-items: center;
+    background: radial-gradient(92% 76% at 50% 48%, #3b1c20 0%, #1d0c12 55%, #0f0609 100%);
+    transition: opacity .95s ease, visibility 0s linear .95s;
+  }
+
+  #veil.done {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  .veil-heart {
+    display: grid;
+    grid-template-columns: repeat(5, 9px);
+    grid-template-rows: repeat(5, 9px);
+    gap: 3px;
+    animation: veilBeat 1.3s ease-in-out infinite;
+  }
+
+  .veil-heart i { display: block; border-radius: 2.5px; }
+  .veil-heart i.off { background: transparent; }
+  .veil-heart i.on {
+    background: linear-gradient(145deg, #f07a7a, #b42346);
+    box-shadow: 0 0 10px rgba(255, 125, 115, .26), inset 0 1px 0 rgba(255, 220, 200, .35);
+    opacity: 0;
+    animation: veilCube .55s cubic-bezier(.22, .61, .36, 1) forwards;
+    animation-delay: var(--d, 0ms);
+  }
+  .veil-heart i.on.gold {
+    background: linear-gradient(145deg, #ffe0a8, #e2a35a);
+    box-shadow: 0 0 12px rgba(255, 205, 130, .4), inset 0 1px 0 rgba(255, 245, 220, .55);
+  }
+
+  @keyframes veilCube {
+    from { opacity: 0; transform: scale(.4); }
+    to { opacity: 1; transform: scale(1); }
+  }
+
+  @keyframes veilBeat {
+    0%, 100% { transform: scale(1); }
+    12% { transform: scale(1.07); }
+    26% { transform: scale(1); }
+    40% { transform: scale(1.04); }
+  }
+
+  /* ===== 兜底提示（仅加载失败时可见） ===== */
+  #fallback {
+    position: fixed;
+    inset: 0;
+    z-index: 120;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    padding: 24px;
+    text-align: center;
+    background: radial-gradient(92% 76% at 50% 48%, #341820 0%, #190a10 58%, #0d0508 100%);
+  }
+
+  body.failed #fallback { display: flex; }
+  body.failed #veil { opacity: 0; visibility: hidden; }
+  body.failed #intro { display: none; }
+
+  #fallback .title {
+    font-size: clamp(24px, 4vw, 40px);
+  }
+
+  #fallback p {
+    margin: 0;
+    font-family: var(--sans);
+    font-size: 13px;
+    letter-spacing: .12em;
+    color: rgba(255, 224, 196, .62);
+  }
+
+  @media (max-width: 640px) {
+    .title {
+      font-size: clamp(25px, 7vw, 32px);
+      letter-spacing: .16em;
+      padding-left: .16em;
+    }
+    #intro { padding-bottom: clamp(48px, 10.5vh, 96px); }
+    .enter { letter-spacing: .36em; text-indent: .36em; }
+  }
+
+  @media (max-height: 520px) {
+    #intro { padding-bottom: 24px; }
+    .intro-inner { gap: 9px; }
+    .title { font-size: clamp(21px, 3.2vw, 28px); }
+    .enter { gap: 8px; padding-top: 4px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .enter, .enter::after, .veil-heart { animation: none; }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="scene" aria-label="琛对柒炽热的心"></canvas>
+<div class="vignette" aria-hidden="true"></div>
+
+<section id="intro" aria-label="琛对柒炽热的心">
+  <div class="intro-inner">
+    <h1 class="title">琛对柒炽热的心</h1>
+    <button id="enterBtn" class="enter" type="button">点击细细查看</button>
+  </div>
+</section>
+
+<div id="veil" aria-hidden="true"><div class="veil-heart" id="veilHeart"></div></div>
+
+<div id="fallback" role="alert">
+  <h1 class="title">琛对柒炽热的心</h1>
+  <p>请检查网络后刷新页面</p>
+</div>
+
+<script>
+  // 加载遮罩里的像素小爱心（纯装饰，无文字）
+  (function () {
+    var heart = ['01010', '11111', '11111', '01110', '00100'];
+    var box = document.getElementById('veilHeart');
+    if (!box) return;
+    var n = 0;
+    for (var r = 0; r < heart.length; r++) {
+      for (var c = 0; c < heart[r].length; c++) {
+        var cell = document.createElement('i');
+        if (heart[r].charAt(c) === '1') {
+          cell.className = (r <= 1 && c >= 3) ? 'on gold' : 'on';
+          cell.style.setProperty('--d', (n * 42) + 'ms');
+          n++;
+        } else {
+          cell.className = 'off';
+        }
+        box.appendChild(cell);
+      }
+    }
+  })();
+  // 模块加载失败兜底
+  window.__heartBooted = false;
+  setTimeout(function () {
+    if (!window.__heartBooted) {
+      document.body.classList.add('failed');
+      var veil = document.getElementById('veil');
+      if (veil) veil.classList.add('done');
+    }
+  }, 12000);
+</script>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://fastly.jsdelivr.net/npm/three@0.160.1/build/three.module.js",
+    "three/addons/": "https://fastly.jsdelivr.net/npm/three@0.160.1/examples/jsm/"
+  }
+}
+</script>
+
+<script type="module">
+import * as THREE from 'three';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+
+const TAU = Math.PI * 2;
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const damp = (a, b, lambda, dt) => a + (b - a) * (1 - Math.exp(-lambda * dt));
+const smoothstep = (a, b, x) => {
+  const t = clamp((x - a) / (b - a), 0, 1);
+  return t * t * (3 - 2 * t);
+};
+const hash01 = (n) => {
+  const s = Math.sin(n * 127.1 + 311.7) * 43758.5453123;
+  return s - Math.floor(s);
+};
+
+const canvas = document.getElementById('scene');
+const intro = document.getElementById('intro');
+const enterBtn = document.getElementById('enterBtn');
+const veil = document.getElementById('veil');
+const isCoarse = window.matchMedia('(hover: none) and (pointer: coarse)').matches;
+
+function showFallback(err) {
+  if (err) console.error(err);
+  document.body.classList.add('failed');
+  if (veil) veil.classList.add('done');
+}
+
+/* ============================================================
+   1. 渲染器 / 相机 / 合成器
+   ============================================================ */
+let renderer;
+try {
+  renderer = new THREE.WebGLRenderer({
+    canvas,
+    antialias: true,
+    alpha: false,
+    powerPreference: 'high-performance',
+    preserveDrawingBuffer: false
+  });
+} catch (err) {
+  showFallback(err);
+  throw err;
+}
+
+const dpr = Math.min(window.devicePixelRatio || 1, isCoarse ? 1.75 : 2);
+renderer.setClearColor(0x14080d, 1);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 0.96;
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 90);
+camera.position.set(0, 0, 10);
+scene.add(camera);
+
+const renderTarget = new THREE.WebGLRenderTarget(1, 1, {
+  type: THREE.HalfFloatType,
+  samples: Math.min(4, renderer.capabilities.maxSamples || 0)
+});
+const composer = new EffectComposer(renderer, renderTarget);
+composer.addPass(new RenderPass(scene, camera));
+const BLOOM_BASE = 0.32;
+const bloomPass = new UnrealBloomPass(new THREE.Vector2(1, 1), BLOOM_BASE, 0.58, 0.84);
+composer.addPass(bloomPass);
+composer.addPass(new OutputPass());
+
+/* ============================================================
+   2. 背景：深暖可可色 -> 烛光琥珀色，细颗粒与缓慢呼吸的暖光
+   ============================================================ */
+const bgUniforms = {
+  uTime: { value: 0 },
+  uAspect: { value: 1 },
+  uPulse: { value: 0 },
+  uPointer: { value: new THREE.Vector2(0, 0) }
+};
+
+const bgMesh = new THREE.Mesh(
+  new THREE.PlaneGeometry(2, 2),
+  new THREE.ShaderMaterial({
+    uniforms: bgUniforms,
+    depthTest: false,
+    depthWrite: false,
+    vertexShader: `
+      varying vec2 vUv;
+      void main() {
+        vUv = uv;
+        gl_Position = vec4(position.xy, 0.9999, 1.0);
+      }
+    `,
+    fragmentShader: `
+      uniform float uTime;
+      uniform float uAspect;
+      uniform float uPulse;
+      uniform vec2 uPointer;
+      varying vec2 vUv;
+
+      float hash(vec2 p) {
+        return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
+      }
+
+      void main() {
+        vec2 uv = vUv;
+        float asp = uAspect;
+        float t = uTime;
+        vec2 p = uv - 0.5;
+        p.x *= asp;
+
+        // 底层：深暖酒红可可色，上深下沉
+        vec3 col = mix(vec3(0.020, 0.0062, 0.010), vec3(0.023, 0.0072, 0.014), smoothstep(0.02, 0.98, uv.y));
+
+        // 爱心背后的炉火暖光（偏暖杏玫瑰色）
+        vec2 hc = vec2((uv.x - 0.5 - uPointer.x * 0.012) * asp * 0.95, (uv.y - 0.54 - uPointer.y * 0.008));
+        float hg = exp(-dot(hc, hc) * 5.0);
+        col += vec3(0.128, 0.051, 0.039) * hg * (0.94 + 0.04 * sin(t * 0.5) + uPulse * 0.14);
+
+        // 画面下方的肉桂色暖雾
+        vec2 fc = vec2((uv.x - 0.5) * asp * 1.04, (uv.y - 0.11));
+        float fg = exp(-dot(fc, fc) * 7.0);
+        col += vec3(0.064, 0.028, 0.015) * fg * (0.93 + uPulse * 0.12);
+
+        // 左上一点柔和酒红
+        vec2 mc = (uv - vec2(0.14 + 0.02 * sin(t * 0.08), 0.77 + 0.012 * cos(t * 0.07))) * vec2(asp * 0.82, 1.0);
+        col += vec3(0.048, 0.013, 0.028) * exp(-dot(mc, mc) * 3.9);
+
+        // 右侧一盏琥珀色小灯
+        vec2 rc = (uv - vec2(0.90 + 0.014 * sin(t * 0.11), 0.46 + 0.014 * cos(t * 0.09))) * vec2(asp * 0.86, 1.0);
+        col += vec3(0.082, 0.036, 0.015) * exp(-dot(rc, rc) * 4.8);
+
+        // 缓慢游移的柔和光斑
+        vec2 lc1 = (uv - vec2(0.25 + 0.016 * sin(t * 0.12), 0.36 + 0.012 * cos(t * 0.10))) * vec2(asp, 1.0);
+        col += vec3(0.032, 0.015, 0.009) * exp(-dot(lc1, lc1) * 14.0);
+
+        vec2 lc2 = (uv - vec2(0.76 + 0.016 * cos(t * 0.09), 0.74 + 0.012 * sin(t * 0.11))) * vec2(asp, 1.0);
+        col += vec3(0.030, 0.012, 0.012) * exp(-dot(lc2, lc2) * 13.0);
+
+        // 薄薄的中心柔雾
+        col += vec3(0.015, 0.0045, 0.007) * exp(-dot(p, p) * 1.8);
+
+        // 暗角
+        float vd = length(p * vec2(0.62, 0.86));
+        col *= 1.0 - 0.44 * smoothstep(0.16, 0.86, vd);
+        col *= 1.0 - 0.10 * smoothstep(0.86, 1.0, uv.y);
+
+        // 细颗粒
+        float n = hash(gl_FragCoord.xy + fract(t) * 19.0);
+        col += (n - 0.5) * 0.0048;
+
+        gl_FragColor = vec4(max(col, 0.0), 1.0);
+      }
+    `
+  })
+);
+bgMesh.frustumCulled = false;
+bgMesh.renderOrder = -100;
+scene.add(bgMesh);
+
+/* ============================================================
+   3. 暖色环境贴图（柔光箱 + 琥珀灯）
+   ============================================================ */
+function createWarmEnvironment() {
+  const c = document.createElement('canvas');
+  c.width = 1024;
+  c.height = 512;
+  const ctx = c.getContext('2d');
+
+  const base = ctx.createLinearGradient(0, 0, 0, 512);
+  base.addColorStop(0.00, '#34161b');
+  base.addColorStop(0.32, '#5a2824');
+  base.addColorStop(0.50, '#96573f');
+  base.addColorStop(0.62, '#522623');
+  base.addColorStop(1.00, '#15080b');
+  ctx.fillStyle = base;
+  ctx.fillRect(0, 0, 1024, 512);
+
+  function blob(x, y, r, stops) {
+    const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+    for (let i = 0; i < stops.length; i++) g.addColorStop(stops[i][0], stops[i][1]);
+    ctx.fillStyle = g;
+    ctx.fillRect(x - r, y - r, r * 2, r * 2);
+  }
+
+  // 左上方奶油色主光
+  blob(190, 132, 205, [
+    [0.00, 'rgba(255,243,224,1)'],
+    [0.28, 'rgba(255,216,176,.76)'],
+    [0.62, 'rgba(255,190,140,.26)'],
+    [1.00, 'rgba(255,180,130,0)']
+  ]);
+  // 面向镜头的暖金柔光（让方块正面和金色小物件有温润光泽）
+  blob(760, 250, 165, [
+    [0.00, 'rgba(255,230,190,.96)'],
+    [0.32, 'rgba(255,186,122,.58)'],
+    [0.70, 'rgba(255,150,90,.18)'],
+    [1.00, 'rgba(255,140,84,0)']
+  ]);
+  // 右侧金琥珀灯
+  blob(850, 190, 150, [
+    [0.00, 'rgba(255,194,112,.95)'],
+    [0.36, 'rgba(255,158,80,.50)'],
+    [1.00, 'rgba(255,140,70,0)']
+  ]);
+  // 上方柔粉光
+  blob(540, 92, 130, [
+    [0.00, 'rgba(255,182,174,.76)'],
+    [0.5, 'rgba(255,144,144,.24)'],
+    [1.00, 'rgba(255,130,130,0)']
+  ]);
+  // 下方暖金地面反光
+  blob(500, 376, 195, [
+    [0.00, 'rgba(255,166,102,.72)'],
+    [0.5, 'rgba(255,132,76,.26)'],
+    [1.00, 'rgba(255,120,70,0)']
+  ]);
+  // 左侧柔玫红补光
+  blob(64, 300, 130, [
+    [0.00, 'rgba(255,132,140,.58)'],
+    [1.00, 'rgba(255,110,124,0)']
+  ]);
+
+  const tex = new THREE.CanvasTexture(c);
+  tex.mapping = THREE.EquirectangularReflectionMapping;
+  tex.colorSpace = THREE.SRGBColorSpace;
+
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  pmrem.compileEquirectangularShader();
+  const envRT = pmrem.fromEquirectangular(tex);
+  tex.dispose();
+  pmrem.dispose();
+  return envRT.texture;
+}
+
+const envTexture = createWarmEnvironment();
+scene.environment = envTexture;
+
+/* ============================================================
+   4. 灯光
+   ============================================================ */
+const hemiLight = new THREE.HemisphereLight(0xffd6b6, 0x32101a, 0.26);
+scene.add(hemiLight);
+
+const keyLight = new THREE.DirectionalLight(0xffe0c4, 1.58);
+keyLight.position.set(-4.8, 5.8, 6.8);
+scene.add(keyLight);
+
+const fillLight = new THREE.DirectionalLight(0xff9384, 0.44);
+fillLight.position.set(6.2, 0.4, 5.0);
+scene.add(fillLight);
+
+const rimLight = new THREE.DirectionalLight(0xffbf7a, 0.88);
+rimLight.position.set(1.2, 3.2, -6.6);
+scene.add(rimLight);
+
+const lowLight = new THREE.PointLight(0xff995c, 11, 14, 2);
+lowLight.position.set(0, -2.4, 2.6);
+scene.add(lowLight);
+
+/* ============================================================
+   5. 体素爱心（方块堆叠）
+   ============================================================ */
+const stage = new THREE.Group();
+scene.add(stage);
+
+const heartGroup = new THREE.Group();
+stage.add(heartGroup);
+
+const VOX = {
+  step: 0.12,       // 体素栅格步长（归一化坐标）
+  K: 1.85,          // 前后厚度
+  yShift: 0.1175,   // 原心形垂直中心
+  scale: 1.25,      // 世界缩放
+  fill: 0.90        // 方块占格子比例，留出缝隙形成“方块堆叠”感
+};
+
+function heartField(x, y, z) {
+  const q = x * x + y * y - 1;
+  return q * q * q - x * x * y * y * y + VOX.K * z * z;
+}
+
+const voxelPositions = [];
+for (let iz = -6; iz <= 6; iz++) {
+  for (let iy = -10; iy <= 10; iy++) {
+    for (let ix = -10; ix <= 10; ix++) {
+      const x = ix * VOX.step;
+      const y = iy * VOX.step + VOX.yShift;
+      const z = iz * VOX.step;
+      if (heartField(x, y, z) < 0) {
+        voxelPositions.push([ix * VOX.step, iy * VOX.step, iz * VOX.step]);
+      }
+    }
+  }
+}
+
+const WORLD_SCALE = VOX.scale;
+const CUBE_SIZE = VOX.step * VOX.fill * WORLD_SCALE;
+const cubeGeometry = new RoundedBoxGeometry(1, 1, 1, 2, 0.09);
+
+const heartMaterial = new THREE.MeshPhysicalMaterial({
+  color: 0xffffff,
+  roughness: 0.24,
+  metalness: 0.20,
+  clearcoat: 0.72,
+  clearcoatRoughness: 0.16,
+  sheen: 0.26,
+  sheenColor: new THREE.Color('#ffb2a4'),
+  sheenRoughness: 0.5,
+  envMapIntensity: 1.35
+});
+
+const heartMesh = new THREE.InstancedMesh(cubeGeometry, heartMaterial, voxelPositions.length);
+heartMesh.frustumCulled = false;
+
+const COLOR_RAMP = [
+  new THREE.Color('#3c0818'),
+  new THREE.Color('#540f25'),
+  new THREE.Color('#70132e'),
+  new THREE.Color('#8c1938'),
+  new THREE.Color('#a82144'),
+  new THREE.Color('#c23052'),
+  new THREE.Color('#d84b64'),
+  new THREE.Color('#e96c7c'),
+  new THREE.Color('#f69196'),
+  new THREE.Color('#ffbcae')
+];
+
+function sampleRamp(t, target) {
+  const f = clamp(t, 0, 0.9999) * (COLOR_RAMP.length - 1);
+  const i = Math.floor(f);
+  return target.copy(COLOR_RAMP[i]).lerp(COLOR_RAMP[i + 1], f - i);
+}
+
+const _dummy = new THREE.Object3D();
+const _color = new THREE.Color();
+
+voxelPositions.forEach((v, i) => {
+  const x = v[0] * WORLD_SCALE;
+  const y = v[1] * WORLD_SCALE;
+  const z = v[2] * WORLD_SCALE;
+
+  _dummy.position.set(x, y, z);
+  _dummy.rotation.set(0, 0, 0);
+  _dummy.scale.setScalar(CUBE_SIZE);
+  _dummy.updateMatrix();
+  heartMesh.setMatrixAt(i, _dummy.matrix);
+
+  const nx = x / 1.42;
+  const ny = y / 1.42;
+  const nz = z / 0.98;
+  const center = Math.exp(-(nx * nx * 0.55 + ny * ny * 0.5 + nz * nz * 0.6) * 1.55);
+  const jitter = (hash01(i * 1.37 + 5.2) - 0.5) * 0.068;
+  const accent = hash01(i * 23.7 + 8.4) > 0.935 ? 0.10 : 0;
+  const t = 0.065
+    + 0.50 * (ny * 0.5 + 0.5)
+    + 0.165 * Math.max(0, nx)
+    + 0.095 * center
+    + 0.028 * nz
+    + jitter
+    + accent;
+
+  sampleRamp(t, _color);
+  heartMesh.setColorAt(i, _color);
+});
+
+heartMesh.instanceMatrix.needsUpdate = true;
+if (heartMesh.instanceColor) heartMesh.instanceColor.needsUpdate = true;
+heartGroup.add(heartMesh);
+
+// 爱心身后的柔和光晕（径向羽化，无硬边）
+function makeAuraTexture() {
+  const c = document.createElement('canvas');
+  c.width = 256;
+  c.height = 256;
+  const ctx = c.getContext('2d');
+  const g = ctx.createRadialGradient(128, 128, 0, 128, 128, 128);
+  g.addColorStop(0.00, 'rgba(255,176,120,0.50)');
+  g.addColorStop(0.26, 'rgba(255,126,102,0.27)');
+  g.addColorStop(0.55, 'rgba(255,90,104,0.10)');
+  g.addColorStop(0.82, 'rgba(255,80,100,0.025)');
+  g.addColorStop(1.00, 'rgba(255,80,100,0)');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, 256, 256);
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+const auraMaterial = new THREE.SpriteMaterial({
+  map: makeAuraTexture(),
+  transparent: true,
+  opacity: 0.72,
+  blending: THREE.AdditiveBlending,
+  depthWrite: false,
+  depthTest: true
+});
+const auraSprite = new THREE.Sprite(auraMaterial);
+auraSprite.position.set(0, 0.05, -1.5);
+auraSprite.scale.set(5.4, 5.4, 1);
+auraSprite.renderOrder = 0;
+scene.add(auraSprite);
+
+/* ============================================================
+   6. 金色缠绕：双螺旋金线 + 金色小方块 + 金色星屑
+   ============================================================ */
+const ribbonGroup = new THREE.Group();
+stage.add(ribbonGroup);
+
+const HELIX = [
+  { turns: 1.72, dir: 1,  phase: 0.35,        rx: 2.02, rz: 1.54, height: 3.20, y0: 0.04,  tube: 0.0060, opacity: 0.42, base: 0.42 },
+  { turns: 1.50, dir: -1, phase: 0.35 + 1.92, rx: 2.14, rz: 1.64, height: 3.32, y0: -0.02, tube: 0.0054, opacity: 0.36, base: 0.36 }
+];
+
+const _h = new THREE.Vector3();
+function helixSample(c, u, out) {
+  const t = ((u % 1) + 1) % 1;
+  const y = c.y0 + (t - 0.5) * c.height;
+  const ang = c.phase + c.dir * t * TAU * c.turns;
+  const taper = 0.86 + 0.15 * Math.sin(Math.PI * t);
+  out.set(Math.cos(ang) * c.rx * taper, y, Math.sin(ang) * c.rz * taper);
+  return out;
+}
+
+// 细金线
+HELIX.forEach((c) => {
+  const pts = [];
+  for (let i = 0; i <= 180; i++) {
+    pts.push(helixSample(c, i / 180, new THREE.Vector3()));
+  }
+  const curve = new THREE.CatmullRomCurve3(pts, false, 'centripetal');
+  const tube = new THREE.TubeGeometry(curve, 230, c.tube, 5, false);
+  const mat = new THREE.MeshBasicMaterial({
+    color: new THREE.Color('#ffb050').multiplyScalar(1.08),
+    transparent: true,
+    opacity: c.opacity,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+    toneMapped: false
+  });
+  const mesh = new THREE.Mesh(tube, mat);
+  mesh.renderOrder = 3;
+  ribbonGroup.add(mesh);
+  c.ribbonMat = mat;
+});
+
+// 金色小方块
+const goldMaterial = new THREE.MeshStandardMaterial({
+  color: new THREE.Color('#ffd06c'),
+  metalness: 1.0,
+  roughness: 0.20,
+  envMapIntensity: 2.4,
+  emissive: new THREE.Color('#bd7a1e'),
+  emissiveIntensity: 0.24
+});
+
+const GOLD_COUNT = 70;
+const goldMesh = new THREE.InstancedMesh(cubeGeometry, goldMaterial, GOLD_COUNT);
+goldMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+goldMesh.frustumCulled = false;
+goldMesh.renderOrder = 4;
+ribbonGroup.add(goldMesh);
+
+const goldParticles = [];
+for (let i = 0; i < GOLD_COUNT; i++) {
+  const strand = i % HELIX.length;
+  goldParticles.push({
+    strand,
+    u0: hash01(i * 2.17 + 0.7),
+    speed: 0.028 + hash01(i * 3.31 + 1.9) * 0.034,
+    size: 0.034 + Math.pow(hash01(i * 5.13 + 4.4), 1.6) * 0.046,
+    radial: (hash01(i * 7.77 + 2.2) - 0.5) * 0.075,
+    yOff: (hash01(i * 9.41 + 6.6) - 0.5) * 0.10,
+    phase: hash01(i * 11.3 + 3.8) * TAU,
+    rx: 0.5 + hash01(i * 13.1 + 8.1) * 1.4,
+    ry: 0.5 + hash01(i * 15.7 + 5.5) * 1.3,
+    rz: 0.4 + hash01(i * 17.3 + 9.2) * 1.2,
+    bob: 0.7 + hash01(i * 19.9 + 2.8) * 1.1
+  });
+}
+
+function updateGoldCubes(t) {
+  for (let i = 0; i < GOLD_COUNT; i++) {
+    const p = goldParticles[i];
+    const c = HELIX[p.strand];
+    let u = p.u0 + t * p.speed;
+    u -= Math.floor(u);
+
+    const edge = smoothstep(0, 0.075, u) * smoothstep(0, 0.075, 1 - u);
+    helixSample(c, u, _h);
+
+    const rad = 1 + p.radial + Math.sin(t * p.bob * 0.55 + p.phase) * 0.012;
+    _dummy.position.set(
+      _h.x * rad,
+      _h.y + p.yOff + Math.sin(t * p.bob + p.phase) * 0.035,
+      _h.z * rad
+    );
+    _dummy.rotation.set(
+      t * p.rx + p.phase,
+      t * p.ry + p.phase * 1.3,
+      t * p.rz + p.phase * 0.7
+    );
+    const s = p.size * (0.18 + 0.82 * edge) * (1 + 0.10 * Math.sin(t * 1.8 + p.phase));
+    _dummy.scale.setScalar(s);
+    _dummy.updateMatrix();
+    goldMesh.setMatrixAt(i, _dummy.matrix);
+  }
+  goldMesh.instanceMatrix.needsUpdate = true;
+}
+
+// 沿金线流动的金色星屑
+const GOLD_TINTS = ['#ffc66e', '#ffd88f', '#ffb352', '#ffe4b2'];
+function goldTintColor(idx, out) {
+  return out.set(GOLD_TINTS[idx % GOLD_TINTS.length]);
+}
+
+const sparkleVertex = `
+  attribute float aSize;
+  attribute float aPhase;
+  attribute float aTw;
+  attribute vec3 aColor;
+  uniform float uTime;
+  uniform float uProjScale;
+  uniform float uPulse;
+  varying vec3 vColor;
+  varying float vTw;
+  void main() {
+    vec4 mv = modelViewMatrix * vec4(position, 1.0);
+    float tw = 0.55 + 0.45 * sin(uTime * aTw + aPhase);
+    float size = aSize * uProjScale / max(1.0, -mv.z);
+    gl_PointSize = max(1.0, size * (0.72 + 0.42 * tw + uPulse * 0.25));
+    vTw = 0.42 + 0.58 * tw;
+    vColor = aColor;
+    gl_Position = projectionMatrix * mv;
+  }
+`;
+
+const sparkleFragment = `
+  uniform float uOpacity;
+  uniform float uPulse;
+  varying vec3 vColor;
+  varying float vTw;
+  void main() {
+    vec2 q = gl_PointCoord - 0.5;
+    float d = length(q);
+    if (d > 0.5) discard;
+    float core = exp(-d * d * 28.0);
+    float halo = exp(-d * d * 8.5) * 0.42;
+    float a = (core + halo) * vTw * uOpacity * (0.85 + uPulse * 0.45);
+    gl_FragColor = vec4(vColor * (0.86 + core * 0.62 + uPulse * 0.22), a);
+  }
+`;
+
+const pointUUniforms = []; // 需要随 resize 更新 uProjScale 的材质列表
+
+// 6.1 沿金线流动的星屑
+const HELIX_DUST_COUNT = 190;
+const helixDustGeo = new THREE.BufferGeometry();
+const helixDustPos = new Float32Array(HELIX_DUST_COUNT * 3);
+const helixDustSize = new Float32Array(HELIX_DUST_COUNT);
+const helixDustPhase = new Float32Array(HELIX_DUST_COUNT);
+const helixDustTw = new Float32Array(HELIX_DUST_COUNT);
+const helixDustColor = new Float32Array(HELIX_DUST_COUNT * 3);
+const helixDustData = [];
+
+for (let i = 0; i < HELIX_DUST_COUNT; i++) {
+  helixDustData.push({
+    strand: i % HELIX.length,
+    u0: hash01(i * 1.91 + 7.3),
+    speed: 0.015 + hash01(i * 2.83 + 3.1) * 0.036,
+    radial: (hash01(i * 4.41 + 1.3) - 0.5) * 0.115,
+    yOff: (hash01(i * 6.17 + 8.8) - 0.5) * 0.15,
+    phase: hash01(i * 8.33 + 2.6) * TAU,
+    wob: 0.6 + hash01(i * 10.7 + 4.9) * 1.2
+  });
+  helixDustSize[i] = 0.022 + Math.pow(hash01(i * 12.1 + 9.4), 2.2) * 0.052;
+  helixDustPhase[i] = hash01(i * 14.7 + 5.2) * TAU;
+  helixDustTw[i] = 0.7 + hash01(i * 16.3 + 3.7) * 1.6;
+  goldTintColor(i + Math.floor(hash01(i * 18.9 + 1.1) * 4), _color);
+  helixDustColor[i * 3] = _color.r;
+  helixDustColor[i * 3 + 1] = _color.g;
+  helixDustColor[i * 3 + 2] = _color.b;
+}
+
+helixDustGeo.setAttribute('position', new THREE.BufferAttribute(helixDustPos, 3).setUsage(THREE.DynamicDrawUsage));
+helixDustGeo.setAttribute('aSize', new THREE.BufferAttribute(helixDustSize, 1));
+helixDustGeo.setAttribute('aPhase', new THREE.BufferAttribute(helixDustPhase, 1));
+helixDustGeo.setAttribute('aTw', new THREE.BufferAttribute(helixDustTw, 1));
+helixDustGeo.setAttribute('aColor', new THREE.BufferAttribute(helixDustColor, 3));
+
+const helixDustUniforms = {
+  uTime: { value: 0 },
+  uProjScale: { value: 1200 },
+  uOpacity: { value: 0.86 },
+  uPulse: { value: 0 }
+};
+pointUUniforms.push(helixDustUniforms);
+
+const helixDustMat = new THREE.ShaderMaterial({
+  uniforms: helixDustUniforms,
+  vertexShader: sparkleVertex,
+  fragmentShader: sparkleFragment,
+  transparent: true,
+  depthWrite: false,
+  blending: THREE.AdditiveBlending
+});
+
+const helixDustPoints = new THREE.Points(helixDustGeo, helixDustMat);
+helixDustPoints.frustumCulled = false;
+helixDustPoints.renderOrder = 5;
+ribbonGroup.add(helixDustPoints);
+
+function updateHelixDust(t) {
+  for (let i = 0; i < HELIX_DUST_COUNT; i++) {
+    const p = helixDustData[i];
+    const c = HELIX[p.strand];
+    let u = p.u0 + t * p.speed;
+    u -= Math.floor(u);
+    helixSample(c, u, _h);
+    const rad = 1 + p.radial + Math.sin(t * p.wob * 0.5 + p.phase) * 0.018;
+    helixDustPos[i * 3] = _h.x * rad;
+    helixDustPos[i * 3 + 1] = _h.y + p.yOff + Math.cos(t * p.wob * 0.8 + p.phase) * 0.04;
+    helixDustPos[i * 3 + 2] = _h.z * rad;
+  }
+  helixDustGeo.attributes.position.needsUpdate = true;
+}
+
+// 6.2 画面中自由漂浮的金色微尘
+const AMBIENT_DUST_COUNT = 84;
+const ambientDustGeo = new THREE.BufferGeometry();
+const ambientPos = new Float32Array(AMBIENT_DUST_COUNT * 3);
+const ambientSize = new Float32Array(AMBIENT_DUST_COUNT);
+const ambientPhase = new Float32Array(AMBIENT_DUST_COUNT);
+const ambientTw = new Float32Array(AMBIENT_DUST_COUNT);
+const ambientColor = new Float32Array(AMBIENT_DUST_COUNT * 3);
+
+for (let i = 0; i < AMBIENT_DUST_COUNT; i++) {
+  const ang = hash01(i * 3.17 + 0.9) * TAU;
+  const rad = 2.25 + Math.pow(hash01(i * 4.73 + 2.4), 0.75) * 3.3;
+  ambientPos[i * 3] = Math.cos(ang) * rad;
+  ambientPos[i * 3 + 1] = (hash01(i * 6.11 + 4.2) - 0.5) * 5.6;
+  ambientPos[i * 3 + 2] = Math.sin(ang) * rad * 0.72 - 0.4;
+  ambientSize[i] = 0.032 + Math.pow(hash01(i * 8.37 + 6.1), 2.0) * 0.055;
+  ambientPhase[i] = hash01(i * 10.9 + 1.7) * TAU;
+  ambientTw[i] = 0.5 + hash01(i * 12.3 + 3.3) * 1.4;
+  goldTintColor(i % 4, _color);
+  ambientColor[i * 3] = _color.r;
+  ambientColor[i * 3 + 1] = _color.g;
+  ambientColor[i * 3 + 2] = _color.b;
+}
+
+ambientDustGeo.setAttribute('position', new THREE.BufferAttribute(ambientPos, 3));
+ambientDustGeo.setAttribute('aSize', new THREE.BufferAttribute(ambientSize, 1));
+ambientDustGeo.setAttribute('aPhase', new THREE.BufferAttribute(ambientPhase, 1));
+ambientDustGeo.setAttribute('aTw', new THREE.BufferAttribute(ambientTw, 1));
+ambientDustGeo.setAttribute('aColor', new THREE.BufferAttribute(ambientColor, 3));
+
+const ambientDustUniforms = {
+  uTime: { value: 0 },
+  uProjScale: { value: 1200 },
+  uOpacity: { value: 0.64 },
+  uPulse: { value: 0 }
+};
+pointUUniforms.push(ambientDustUniforms);
+
+const ambientDustMat = new THREE.ShaderMaterial({
+  uniforms: ambientDustUniforms,
+  vertexShader: `
+    attribute float aSize;
+    attribute float aPhase;
+    attribute float aTw;
+    attribute vec3 aColor;
+    uniform float uTime;
+    uniform float uProjScale;
+    uniform float uPulse;
+    varying vec3 vColor;
+    varying float vTw;
+    void main() {
+      vec3 p = position + vec3(
+        sin(uTime * aTw * 0.42 + aPhase) * 0.16,
+        cos(uTime * aTw * 0.35 + aPhase * 1.3) * 0.14 + sin(uTime * 0.22 + aPhase) * 0.06,
+        sin(uTime * aTw * 0.31 + aPhase * 0.8) * 0.12
+      );
+      vec4 mv = modelViewMatrix * vec4(p, 1.0);
+      float tw = 0.55 + 0.45 * sin(uTime * aTw * 1.3 + aPhase);
+      float size = aSize * uProjScale / max(1.0, -mv.z);
+      gl_PointSize = max(1.0, size * (0.75 + 0.4 * tw + uPulse * 0.25));
+      vTw = 0.4 + 0.6 * tw;
+      vColor = aColor;
+      gl_Position = projectionMatrix * mv;
+    }
+  `,
+  fragmentShader: sparkleFragment,
+  transparent: true,
+  depthWrite: false,
+  blending: THREE.AdditiveBlending
+});
+
+const ambientDustPoints = new THREE.Points(ambientDustGeo, ambientDustMat);
+ambientDustPoints.frustumCulled = false;
+ambientDustPoints.renderOrder = 2;
+scene.add(ambientDustPoints);
+
+/* ============================================================
+   7. 背景柔焦光斑（贴在相机前的屏幕空间暖色光球）
+   ============================================================ */
+const BOKEH_COUNT = 16;
+const bokehGeo = new THREE.BufferGeometry();
+const bokehPos = new Float32Array(BOKEH_COUNT * 3);
+const bokehSize = new Float32Array(BOKEH_COUNT);
+const bokehPhase = new Float32Array(BOKEH_COUNT);
+const bokehSpeed = new Float32Array(BOKEH_COUNT);
+const bokehTw = new Float32Array(BOKEH_COUNT);
+const bokehColor = new Float32Array(BOKEH_COUNT * 3);
+const BOKEH_TINTS = ['#ffd0a0', '#ffb578', '#ffe2c0', '#f2968c', '#ffa678'];
+
+for (let i = 0; i < BOKEH_COUNT; i++) {
+  let bx = hash01(i * 2.71 + 0.4) * 2 - 1;
+  let by = hash01(i * 4.19 + 5.7) * 2 - 1;
+  // 让开正中央的爱心区域
+  if (Math.abs(bx) < 0.30 && Math.abs(by) < 0.42) {
+    bx = (bx >= 0 ? 1 : -1) * (0.34 + hash01(i * 5.7 + 1.2) * 0.45);
+    by = (by >= 0 ? 1 : -1) * (0.46 + hash01(i * 7.3 + 2.8) * 0.26);
+  }
+  bx = clamp(bx, -0.82, 0.82);
+  by = clamp(by, -0.78, 0.78);
+  bokehPos[i * 3] = bx;
+  bokehPos[i * 3 + 1] = by;
+  bokehPos[i * 3 + 2] = 0;
+  bokehSize[i] = 0.66 + hash01(i * 11.3 + 7.1) * 1.22;
+  bokehPhase[i] = hash01(i * 13.7 + 2.2) * TAU;
+  bokehSpeed[i] = 0.06 + hash01(i * 15.1 + 4.8) * 0.10;
+  bokehTw[i] = 0.62 + hash01(i * 17.9 + 6.3) * 0.38;
+
+  // 靠近中央的略暗，边缘的略亮
+  const edgeFactor = 0.55 + 0.45 * Math.min(1, Math.hypot(bx, by));
+  _color.set(BOKEH_TINTS[i % BOKEH_TINTS.length]).multiplyScalar(edgeFactor);
+  bokehColor[i * 3] = _color.r;
+  bokehColor[i * 3 + 1] = _color.g;
+  bokehColor[i * 3 + 2] = _color.b;
+}
+
+bokehGeo.setAttribute('position', new THREE.BufferAttribute(bokehPos, 3));
+bokehGeo.setAttribute('aSize', new THREE.BufferAttribute(bokehSize, 1));
+bokehGeo.setAttribute('aPhase', new THREE.BufferAttribute(bokehPhase, 1));
+bokehGeo.setAttribute('aSpeed', new THREE.BufferAttribute(bokehSpeed, 1));
+bokehGeo.setAttribute('aTw', new THREE.BufferAttribute(bokehTw, 1));
+bokehGeo.setAttribute('aColor', new THREE.BufferAttribute(bokehColor, 3));
+
+const bokehUniforms = {
+  uTime: { value: 0 },
+  uProjScale: { value: 1200 },
+  uOpacity: { value: 0.92 },
+  uPulse: { value: 0 }
+};
+pointUUniforms.push(bokehUniforms);
+
+const bokehMat = new THREE.ShaderMaterial({
+  uniforms: bokehUniforms,
+  vertexShader: `
+    attribute float aSize;
+    attribute float aPhase;
+    attribute float aSpeed;
+    attribute float aTw;
+    attribute vec3 aColor;
+    uniform float uTime;
+    uniform float uProjScale;
+    uniform float uPulse;
+    varying vec3 vColor;
+    varying float vTw;
+    void main() {
+      vec3 p = position + vec3(
+        sin(uTime * aSpeed + aPhase) * 0.035,
+        cos(uTime * aSpeed * 0.78 + aPhase * 1.4) * 0.03,
+        0.0
+      );
+      vec4 mv = modelViewMatrix * vec4(p, 1.0);
+      float tw = 0.78 + 0.22 * sin(uTime * aTw + aPhase * 1.6);
+      gl_PointSize = aSize * uProjScale / max(1.0, -mv.z);
+      vTw = tw * (0.9 + uPulse * 0.25);
+      vColor = aColor;
+      gl_Position = projectionMatrix * mv;
+    }
+  `,
+  fragmentShader: `
+    uniform float uOpacity;
+    varying vec3 vColor;
+    varying float vTw;
+    void main() {
+      vec2 q = gl_PointCoord - 0.5;
+      float d = length(q);
+      if (d > 0.5) discard;
+      float soft = exp(-d * d * 17.0);
+      float a = soft * vTw * uOpacity * 0.105;
+      gl_FragColor = vec4(vColor * (0.96 + 0.06 * soft), a);
+    }
+  `,
+  transparent: true,
+  depthWrite: false,
+  blending: THREE.AdditiveBlending
+});
+
+const bokehPoints = new THREE.Points(bokehGeo, bokehMat);
+bokehPoints.frustumCulled = false;
+bokehPoints.position.set(0, 0, -17);
+bokehPoints.renderOrder = -50;
+camera.add(bokehPoints);
+
+/* ============================================================
+   8. 状态与相机控制
+   ============================================================ */
+const HOME = { yaw: -0.52, pitch: 0.075, zoom: 1 };
+const PITCH_MIN = -0.56;
+const PITCH_MAX = 0.62;
+const ZOOM_MIN = 0.72;
+const ZOOM_MAX = 1.32;
+const IDLE_DELAY = 2.0;
+
+const state = {
+  yaw: HOME.yaw,
+  pitch: HOME.pitch,
+  zoom: 1,
+  targetYaw: HOME.yaw,
+  targetPitch: HOME.pitch,
+  targetZoom: 1,
+  velYaw: 0,
+  velPitch: 0,
+  dragging: false,
+  lastMoveT: 0,
+  lastInteract: -100,
+  camY: -0.62,
+  entered: false,
+  pinchStart: 0,
+  pinchZoom: 1
+};
+
+const pointers = new Map();
+const pointerNorm = new THREE.Vector2(0, 0);
+const pointerNormTarget = new THREE.Vector2(0, 0);
+
+function nowSec() {
+  return performance.now() / 1000;
+}
+
+function homeZoom() {
+  return state.entered && camera.aspect >= 0.8 ? 0.90 : 1.0;
+}
+
+function enterExperience() {
+  if (state.entered) return;
+  state.entered = true;
+  state.targetZoom = homeZoom();
+  state.targetPitch = HOME.pitch;
+  state.velYaw = 0;
+  state.velPitch = 0;
+  state.lastInteract = nowSec() - 0.9;
+  document.body.classList.add('pure');
+  intro.setAttribute('aria-hidden', 'true');
+  if (document.activeElement && document.activeElement.blur) {
+    try { document.activeElement.blur(); } catch (err) { /* ignore */ }
+  }
+}
+
+function resetView() {
+  if (!state.entered) return;
+  const k = Math.round((state.targetYaw - HOME.yaw) / TAU);
+  state.targetYaw = HOME.yaw + k * TAU;
+  state.targetPitch = HOME.pitch;
+  state.targetZoom = homeZoom();
+  state.velYaw = 0;
+  state.velPitch = 0;
+  state.lastInteract = nowSec();
+}
+
+intro.addEventListener('click', enterExperience);
+enterBtn.addEventListener('click', (e) => {
+  e.stopPropagation();
+  enterExperience();
+});
+
+window.addEventListener('keydown', (e) => {
+  if (!state.entered) {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      enterExperience();
+    }
+    return;
+  }
+  let handled = true;
+  if (e.key === 'ArrowLeft') {
+    state.targetYaw -= 0.22;
+  } else if (e.key === 'ArrowRight') {
+    state.targetYaw += 0.22;
+  } else if (e.key === 'ArrowUp') {
+    state.targetPitch = clamp(state.targetPitch + 0.085, PITCH_MIN, PITCH_MAX);
+  } else if (e.key === 'ArrowDown') {
+    state.targetPitch = clamp(state.targetPitch - 0.085, PITCH_MIN, PITCH_MAX);
+  } else if (e.key === 'r' || e.key === 'R') {
+    resetView();
+  } else {
+    handled = false;
+  }
+  if (handled) {
+    state.lastInteract = nowSec();
+    if (e.key.indexOf('Arrow') === 0) e.preventDefault();
+  }
+});
+
+function pointerDist() {
+  const arr = Array.from(pointers.values());
+  if (arr.length < 2) return 0;
+  return Math.hypot(arr[0].x - arr[1].x, arr[0].y - arr[1].y);
+}
+
+canvas.addEventListener('pointerdown', (e) => {
+  if (!state.entered) return;
+  if (e.pointerType === 'mouse' && e.button !== 0) return;
+  e.preventDefault();
+  try { canvas.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
+  pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+  if (pointers.size === 1) {
+    state.dragging = true;
+    state.velYaw = 0;
+    state.velPitch = 0;
+    state.lastMoveT = nowSec();
+    state.lastInteract = nowSec();
+    canvas.classList.add('is-dragging');
+  } else if (pointers.size === 2) {
+    state.dragging = false;
+    state.velYaw = 0;
+    state.velPitch = 0;
+    state.pinchStart = Math.max(20, pointerDist());
+    state.pinchZoom = state.targetZoom;
+    canvas.classList.add('is-dragging');
+  }
+});
+
+canvas.addEventListener('pointermove', (e) => {
+  if (!pointers.has(e.pointerId)) return;
+  const prev = pointers.get(e.pointerId);
+  const cur = { x: e.clientX, y: e.clientY };
+  pointers.set(e.pointerId, cur);
+
+  if (pointers.size >= 2) {
+    const d = pointerDist();
+    if (state.pinchStart > 0 && d > 0) {
+      state.targetZoom = clamp(state.pinchZoom * (state.pinchStart / d), ZOOM_MIN, ZOOM_MAX);
+    }
+    state.lastInteract = nowSec();
+    return;
+  }
+  if (!state.dragging) return;
+
+  const dx = cur.x - prev.x;
+  const dy = cur.y - prev.y;
+  const nowT = nowSec();
+  const dtm = Math.max(0.008, nowT - state.lastMoveT);
+
+  state.targetYaw += dx * 0.0056;
+  state.targetPitch = clamp(state.targetPitch + dy * 0.0042, PITCH_MIN, PITCH_MAX);
+
+  state.velYaw = clamp((dx * 0.0056) / dtm * 0.55, -2.6, 2.6);
+  state.velPitch = clamp((dy * 0.0042) / dtm * 0.55, -2.0, 2.0);
+  state.lastMoveT = nowT;
+  state.lastInteract = nowT;
+});
+
+function endPointer(e) {
+  if (!pointers.has(e.pointerId)) return;
+  pointers.delete(e.pointerId);
+  try {
+    if (canvas.hasPointerCapture && canvas.hasPointerCapture(e.pointerId)) {
+      canvas.releasePointerCapture(e.pointerId);
+    }
+  } catch (err) { /* ignore */ }
+
+  if (pointers.size === 0) {
+    if (state.dragging && nowSec() - state.lastMoveT > 0.22) {
+      state.velYaw = 0;
+      state.velPitch = 0;
+    }
+    state.dragging = false;
+    canvas.classList.remove('is-dragging');
+    state.lastInteract = nowSec();
+  } else if (pointers.size === 1) {
+    state.dragging = true;
+    state.velYaw = 0;
+    state.velPitch = 0;
+    state.lastMoveT = nowSec();
+    state.pinchStart = 0;
+  } else {
+    state.dragging = false;
+  }
+}
+canvas.addEventListener('pointerup', endPointer);
+canvas.addEventListener('pointercancel', endPointer);
+
+canvas.addEventListener('dblclick', (e) => {
+  if (!state.entered) return;
+  e.preventDefault();
+  resetView();
+});
+
+window.addEventListener('wheel', (e) => {
+  if (!state.entered) return;
+  e.preventDefault();
+  const dy = e.deltaMode === 1 ? e.deltaY * 18 : e.deltaY;
+  state.targetZoom = clamp(state.targetZoom + dy * 0.00085, ZOOM_MIN, ZOOM_MAX);
+  state.lastInteract = nowSec();
+}, { passive: false });
+
+window.addEventListener('pointermove', (e) => {
+  pointerNormTarget.x = (e.clientX / Math.max(1, window.innerWidth)) * 2 - 1;
+  pointerNormTarget.y = -((e.clientY / Math.max(1, window.innerHeight)) * 2 - 1);
+});
+
+/* ============================================================
+   9. 尺寸与像素比
+   ============================================================ */
+function resize() {
+  const w = Math.max(1, window.innerWidth);
+  const h = Math.max(1, window.innerHeight);
+  const aspect = w / h;
+
+  camera.aspect = aspect;
+  camera.updateProjectionMatrix();
+
+  renderer.setPixelRatio(dpr);
+  renderer.setSize(w, h, false);
+  composer.setPixelRatio(dpr);
+  composer.setSize(w, h);
+
+  bgUniforms.uAspect.value = aspect;
+
+  const projScale = (h * dpr) / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov * 0.5)));
+  for (let i = 0; i < pointUUniforms.length; i++) {
+    pointUUniforms[i].uProjScale.value = projScale;
+  }
+
+  // 背景光斑铺满整个视口（世界尺寸随视口比例缩放）
+  const bokehDist = 17;
+  const halfH = bokehDist * Math.tan(THREE.MathUtils.degToRad(camera.fov * 0.5));
+  const halfW = halfH * aspect;
+  bokehPoints.scale.set(halfW * 1.08, halfH * 1.08, 1);
+}
+window.addEventListener('resize', resize);
+window.addEventListener('orientationchange', () => setTimeout(resize, 120));
+
+/* ============================================================
+   10. 心跳与每帧更新
+   ============================================================ */
+function heartbeat(t) {
+  const period = 1.12;
+  const p = (t % period) / period;
+  const b1 = Math.exp(-Math.pow((p - 0.10) / 0.052, 2));
+  const b2 = 0.62 * Math.exp(-Math.pow((p - 0.305) / 0.07, 2));
+  return Math.min(1, b1 + b2);
+}
+
+function updateScene(t, dt) {
+  // --- 视角状态 ---
+  if (!state.dragging) {
+    // 惯性
+    if (Math.abs(state.velYaw) > 0.001 || Math.abs(state.velPitch) > 0.001) {
+      state.targetYaw += state.velYaw * dt;
+      state.targetPitch = clamp(state.targetPitch + state.velPitch * dt, PITCH_MIN, PITCH_MAX);
+      const decay = Math.exp(-dt * 3.5);
+      state.velYaw *= decay;
+      state.velPitch *= decay;
+    } else {
+      state.velYaw = 0;
+      state.velPitch = 0;
+    }
+
+    // 闲置后缓慢自转
+    const idle = t - state.lastInteract;
+    if (idle > IDLE_DELAY) {
+      const blend = smoothstep(0, 2.4, idle - IDLE_DELAY);
+      const speed = state.entered ? 0.082 : 0.058;
+      state.targetYaw += speed * blend * dt;
+    }
+  }
+  state.targetPitch = clamp(state.targetPitch, PITCH_MIN, PITCH_MAX);
+
+  state.yaw = damp(state.yaw, state.targetYaw, 7.5, dt);
+  state.pitch = damp(state.pitch, state.targetPitch, 7.5, dt);
+  state.zoom = damp(state.zoom, state.targetZoom, 6.0, dt);
+
+  // --- 相机位置与取景 ---
+  const wantCamY = state.entered ? 0.02 : -0.60;
+  state.camY = damp(state.camY, wantCamY, 2.6, dt);
+
+  const halfTan = Math.tan(THREE.MathUtils.degToRad(camera.fov * 0.5));
+  const baseDist = Math.max(9.85, 2.46 / (halfTan * camera.aspect));
+  const dist = baseDist * state.zoom;
+  camera.position.set(Math.sin(t * 0.23) * 0.055, Math.cos(t * 0.19) * 0.04, dist);
+  camera.lookAt(0, state.camY, 0);
+  camera.updateMatrixWorld();
+
+  // --- 舞台旋转 ---
+  stage.rotation.y = state.yaw;
+  stage.rotation.x = state.pitch + Math.sin(t * 0.31) * 0.022;
+
+  // --- 心跳 ---
+  const beat = heartbeat(t);
+  const beatScale = 1 + beat * 0.021 + 0.003 * Math.sin(t * 1.05);
+  heartGroup.scale.setScalar(beatScale);
+  heartGroup.position.y = Math.sin(t * 0.62) * 0.026;
+
+  // 金色缠绕轻微摇摆
+  ribbonGroup.rotation.x = 0.04 + Math.cos(t * 0.27) * 0.026;
+  ribbonGroup.rotation.z = -0.075 + Math.sin(t * 0.33) * 0.030;
+  ribbonGroup.rotation.y = Math.sin(t * 0.21) * 0.09;
+
+  HELIX.forEach((c) => {
+    c.ribbonMat.opacity = c.base + beat * 0.08;
+  });
+
+  auraMaterial.opacity = 0.68 + beat * 0.10;
+  auraSprite.scale.setScalar(5.4 + beat * 0.16);
+
+  updateGoldCubes(t);
+  updateHelixDust(t);
+
+  // --- 背景与粒子 uniform ---
+  pointerNorm.lerp(pointerNormTarget, 1 - Math.exp(-dt * 2.2));
+  bgUniforms.uTime.value = t;
+  bgUniforms.uPulse.value = beat;
+  bgUniforms.uPointer.value.copy(pointerNorm);
+
+  const pulseSoft = beat * 0.8 + (state.entered ? 0.12 : 0);
+  helixDustUniforms.uTime.value = t;
+  helixDustUniforms.uPulse.value = pulseSoft;
+  ambientDustUniforms.uTime.value = t;
+  ambientDustUniforms.uPulse.value = pulseSoft;
+  bokehUniforms.uTime.value = t;
+  bokehUniforms.uPulse.value = beat;
+
+  lowLight.intensity = 11 + beat * 4 + (state.entered ? 2 : 0);
+  bloomPass.strength = BLOOM_BASE + beat * 0.035 + (state.entered ? 0.02 : 0);
+}
+
+/* ============================================================
+   11. 启动
+   ============================================================ */
+resize();
+
+let firstFrame = true;
+let lastT = nowSec();
+
+function frame() {
+  requestAnimationFrame(frame);
+  const now = nowSec();
+  const t = now;
+  const dt = Math.min(0.05, Math.max(0.0001, now - lastT));
+  lastT = now;
+
+  updateScene(t, dt);
+  composer.render();
+
+  if (firstFrame) {
+    firstFrame = false;
+    window.__heartBooted = true;
+    document.body.classList.add('ready');
+    setTimeout(() => {
+      if (veil) veil.classList.add('done');
+    }, 280);
+  }
+}
+
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
